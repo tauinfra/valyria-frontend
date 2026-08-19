@@ -30,7 +30,8 @@ export default [
   {
     path: "/kubernetes/clusters/:id/namespaces/:ns/pods/:name/containers/:container/terminal",
     name: "PodTerminal",
-    component: () => import("@/views/kubernetes/workload/pod/components/terminal.vue"),
+    component: () =>
+      import("@/views/kubernetes/workload/pods/components/terminal.vue"),
     meta: {
       title: "Pod 终端",
       showLink: false,
@@ -55,5 +56,5 @@ export default [
         meta: { title: "修改密码", showLink: false }
       }
     ]
-  },
+  }
 ] satisfies Array<RouteConfigsTable>;

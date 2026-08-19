@@ -156,30 +156,23 @@ function handleAsyncRoutes(routeList) {
   if (routeList.length === 0) {
     usePermissionStoreHook().handleWholeMenus(routeList);
   } else {
-    formatFlatteningRoutes(addAsyncRoutes(routeList)).map(
+    formatFlatteningRoutes(addAsyncRoutes(routeList)).forEach(
       (v: RouteRecordRaw) => {
-        // 防止重复添加路由
         if (
           router.options.routes[0].children.findIndex(
             value => value.path === v.path
           ) !== -1
         ) {
           return;
-        } else {
-          // 切记将路由push到routes后还需要使用addRoute，这样路由才能正常跳转
-          router.options.routes[0].children.push(v);
-          // 最终路由进行升序
-          ascending(router.options.routes[0].children);
-          if (!router.hasRoute(v?.name)) router.addRoute(v);
-          const flattenRouters: any = router
-            .getRoutes()
-            .find(n => n.path === "/");
-          // 保持router.options.routes[0].children与path为"/"的children一致，防止数据不一致导致异常
-          flattenRouters.children = router.options.routes[0].children;
-          router.addRoute(flattenRouters);
+        }
+        router.options.routes[0].children.push(v);
+        ascending(router.options.routes[0].children);
+        if (v?.name && !router.hasRoute(v.name)) {
+          router.addRoute(v);
         }
       }
     );
+    syncLayoutChildRoutes();
     usePermissionStoreHook().handleWholeMenus(routeList);
   }
   if (!useMultiTagsStoreHook().getMultiTagsCache) {
@@ -190,6 +183,7 @@ function handleAsyncRoutes(routeList) {
       )
     ]);
   }
+  patchK8sDetailRoutes();
   addPathMatch();
 }
 
@@ -216,7 +210,7 @@ function initRouter() {
   } else {
     return new Promise(resolve => {
       getAsyncRoutes().then(({ data }) => {
-        console.log("【后端返回 asyncRoutes】", data)
+        console.log("【后端返回 asyncRoutes】", data);
         handleAsyncRoutes(cloneDeep(data));
         resolve(router);
       });
@@ -266,6 +260,90 @@ function formatTwoStageRoutes(routesList: RouteRecordRaw[]) {
     }
   });
   return newRoutesList;
+}
+
+/** 同步布局子路由（仅调用一次，避免循环 addRoute 导致标签切换白屏） */
+function syncLayoutChildRoutes() {
+  const layoutRoute = router.getRoutes().find(n => n.path === "/");
+  if (!layoutRoute) return;
+  layoutRoute.children = router.options.routes[0].children;
+  router.addRoute(layoutRoute);
+}
+
+/** 后端菜单常省略的 K8s 详情页 */
+const K8S_DETAIL_ROUTE_SPECS = [
+  {
+    path: "/kubernetes/clusters/:id/namespaces/:namespace/deployments/:name/detail",
+    name: "DeploymentDetail",
+    componentKey: "kubernetes/workload/deployments/components/detail.vue",
+    title: "Deployment 详情"
+  },
+  {
+    path: "/kubernetes/clusters/:id/namespaces/:namespace/pods/:name/detail",
+    name: "PodDetail",
+    componentKey: "kubernetes/workload/pods/components/detail.vue",
+    title: "Pod 详情"
+  },
+  {
+    path: "/kubernetes/clusters/:id/namespaces/:namespace/ingresses/:name/detail",
+    name: "IngressDetail",
+    componentKey: "kubernetes/network/ingress/components/detail.vue",
+    title: "Ingress 详情"
+  },
+  {
+    path: "/kubernetes/clusters/:id/namespaces/:namespace/daemonsets/:name/detail",
+    name: "DaemonSetDetail",
+    componentKey: "kubernetes/workload/daemonset/components/detail.vue",
+    title: "DaemonSet 详情"
+  },
+  {
+    path: "/kubernetes/clusters/:id/namespaces/:namespace/statefulsets/:name/detail",
+    name: "StatefulSetDetail",
+    componentKey: "kubernetes/workload/statefulset/components/detail.vue",
+    title: "StatefulSet 详情"
+  }
+] as const;
+
+function findViewModule(componentKey: string) {
+  const moduleKeys = Object.keys(modulesRoutes);
+  const idx = moduleKeys.findIndex(key => key.includes(componentKey));
+  return idx !== -1 ? modulesRoutes[moduleKeys[idx]] : undefined;
+}
+
+function appendLayoutChildRoute(route: RouteRecordRaw) {
+  if (
+    router.options.routes[0].children.findIndex(
+      item => item.path === route.path
+    ) !== -1
+  ) {
+    return;
+  }
+  router.options.routes[0].children.push(route);
+  ascending(router.options.routes[0].children);
+  if (route.name && !router.hasRoute(route.name)) {
+    router.addRoute(route);
+  }
+}
+
+/** 补注册 K8s 资源详情路由（hideInMenu，由列表页跳转） */
+function patchK8sDetailRoutes() {
+  K8S_DETAIL_ROUTE_SPECS.forEach(spec => {
+    if (router.hasRoute(spec.name)) return;
+    const component = findViewModule(spec.componentKey);
+    if (!component) return;
+    appendLayoutChildRoute({
+      path: spec.path,
+      name: spec.name,
+      component,
+      meta: {
+        title: spec.title,
+        showLink: false,
+        showParent: true,
+        backstage: true
+      }
+    });
+  });
+  syncLayoutChildRoutes();
 }
 
 /** 处理缓存路由（添加、删除、刷新） */
@@ -322,7 +400,16 @@ function addAsyncRoutes(arrRoutes: Array<RouteRecordRaw>) {
       // 按 path 强制指定组件，避免后端配错导致 ingress 等页显示错误数据
       const pathComponentMap: Record<string, string> = {
         "/kubernetes/network/ingress": "kubernetes/network/ingress/index.vue",
-        "/kubernetes/clusters/:id/namespaces/:namespace/ingresses/:name/detail": "kubernetes/network/ingress/components/detail.vue"
+        "/kubernetes/workload/deployments":
+          "kubernetes/workload/deployments/index.vue",
+        "/kubernetes/workload/deployment":
+          "kubernetes/workload/deployments/index.vue",
+        "/kubernetes/clusters/:id/namespaces/:namespace/deployments/:name/detail":
+          "kubernetes/workload/deployments/components/detail.vue",
+        "/kubernetes/clusters/:id/namespaces/:namespace/pods/:name/detail":
+          "kubernetes/workload/pods/components/detail.vue",
+        "/kubernetes/clusters/:id/namespaces/:namespace/ingresses/:name/detail":
+          "kubernetes/network/ingress/components/detail.vue"
       };
       const forcedComponent = pathComponentMap[v.path];
       let index = -1;
@@ -334,7 +421,9 @@ function addAsyncRoutes(arrRoutes: Array<RouteRecordRaw>) {
           ? modulesRoutesKeys.findIndex(ev => ev.includes(v.component as any))
           : modulesRoutesKeys.findIndex(ev => ev.includes(v.path));
       }
-      v.component = modulesRoutes[modulesRoutesKeys[index]];
+      if (index !== -1) {
+        v.component = modulesRoutes[modulesRoutesKeys[index]];
+      }
     }
     if (v?.children && v.children.length) {
       addAsyncRoutes(v.children);

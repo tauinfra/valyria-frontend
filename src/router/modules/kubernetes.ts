@@ -251,7 +251,7 @@
 //         {
 //           path: "/kubernetes/rbac/permissions",
 //           name: "Permission",
-//           component: () => import("@/views/kubernetes/rbac/permission/index.vue"),
+//           component: () => import("@/views/kubernetes/rbac/permissions/index.vue"),
 //           meta: {
 //             title: "权限定义",
 //             // 是否显示父级菜单
@@ -300,7 +300,7 @@
 //         {
 //           path: "/kubernetes/iam/roles",
 //           name: "IamRole",
-//           component: () => import("@/views/kubernetes/iam/role/index.vue"),
+//           component: () => import("@/views/kubernetes/iam/roles/index.vue"),
 //           meta: {
 //             title: "Role",
 //             showParent: true,
@@ -309,25 +309,25 @@
 //         {
 //           path: "/kubernetes/iam/cluster-roles",
 //           name: "IamClusterRole",
-//           component: () => import("@/views/kubernetes/iam/cluster-role/index.vue"),
+//           component: () => import("@/views/kubernetes/iam/cluster-roles/index.vue"),
 //           meta: {
 //             title: "ClusterRole",
 //             showParent: true,
 //           }
 //         },
 //         {
-//           path: "/kubernetes/iam/role-bindings",
+//           path: "/kubernetes/iam/roles-bindings",
 //           name: "IamRoleBinding",
-//           component: () => import("@/views/kubernetes/iam/role-binding/index.vue"),
+//           component: () => import("@/views/kubernetes/iam/roles-binding/index.vue"),
 //           meta: {
 //             title: "RoleBinding",
 //             showParent: true,
 //           }
 //         },
 //         {
-//           path: "/kubernetes/iam/cluster-role-bindings",
+//           path: "/kubernetes/iam/cluster-roles-bindings",
 //           name: "IamClusterRoleBinding",
-//           component: () => import("@/views/kubernetes/iam/cluster-role-binding/index.vue"),
+//           component: () => import("@/views/kubernetes/iam/cluster-roles-binding/index.vue"),
 //           meta: {
 //             title: "ClusterRoleBinding",
 //             showParent: true,

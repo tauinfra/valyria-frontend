@@ -1,16 +1,6 @@
 import { isString } from "@pureadmin/utils";
 import { useRouter, useRoute, type RouteParamsRaw } from "vue-router";
 import { useMultiTagsStoreHook } from "@/store/modules/multiTags";
-import { getPodTerminal } from "@/api/kubernetes";
-
-// 定义 API 返回类型
-interface ApiResponse<T = any> {
-  data?: T  // 后端返回错误时，无 data 字段，改为可选属性
-  code: number
-  msg?: string
-  success: boolean
-}
-
 export function useDetailRoutes() {
   const route = useRoute();
   const router = useRouter();
@@ -25,15 +15,20 @@ export function useDetailRoutes() {
       }
     });
 
+    const daemonSetTagPath = `/kubernetes/clusters/${parameter.id}/namespaces/${parameter.namespace}/daemonsets/${parameter.name}/detail`;
     useMultiTagsStoreHook().handleTags("push", {
       name: "DaemonSetDetail",
       params: parameter,
-      path: `/kubernetes/clusters/:id/namespaces/:namespace/DaemonSets/:name/detail`,
+      path: daemonSetTagPath,
       meta: {
-        title: `DaemonSet - ${parameter.name || parameter.id}`,
+        title: `DaemonSet - ${parameter.name || parameter.id}`
       }
     });
-    router.push({ name: "DaemonSetDetail", params: parameter });
+    if (router.hasRoute("DaemonSetDetail")) {
+      router.push({ name: "DaemonSetDetail", params: parameter });
+    } else {
+      router.push(daemonSetTagPath);
+    }
   }
   // Deployment Detail
   function goToDeploymentDetail(parameter: RouteParamsRaw) {
@@ -45,15 +40,22 @@ export function useDetailRoutes() {
       }
     });
 
+    const detailPath = `/kubernetes/clusters/${parameter.id}/namespaces/${parameter.namespace}/deployments/${parameter.name}/detail`;
+
     useMultiTagsStoreHook().handleTags("push", {
       name: "DeploymentDetail",
       params: parameter,
-      path: `/kubernetes/clusters/:id/namespaces/:namespace/deployments/:name/detail`,
+      path: detailPath,
       meta: {
-        title: `Deployment - ${parameter.name || parameter.id}`,
+        title: `Deployment - ${parameter.name || parameter.id}`
       }
     });
-    router.push({ name: "DeploymentDetail", params: parameter });
+
+    if (router.hasRoute("DeploymentDetail")) {
+      router.push({ name: "DeploymentDetail", params: parameter });
+    } else {
+      router.push(detailPath);
+    }
   }
 
   // StatefulSet Detail
@@ -71,7 +73,7 @@ export function useDetailRoutes() {
       params: parameter,
       path: `/kubernetes/clusters/:id/namespaces/:namespace/statefulsets/:name/detail`,
       meta: {
-        title: `StatefulSet - ${parameter.name || parameter.id}`,
+        title: `StatefulSet - ${parameter.name || parameter.id}`
       }
     });
     router.push({ name: "StatefulSetDetail", params: parameter });
@@ -89,8 +91,8 @@ export function useDetailRoutes() {
     const Url = router.resolve({
       name: "PodTerminal",
       params: parameter
-    })
-    window.open(Url.href, '_blank');
+    });
+    window.open(Url.href, "_blank");
   }
 
   // Pod Detail
@@ -108,10 +110,15 @@ export function useDetailRoutes() {
       params: parameter,
       path: `/kubernetes/clusters/:id/namespaces/:namespace/pods/:name/detail`,
       meta: {
-        title: `Pod - ${parameter.name || parameter.id}`,
+        title: `Pod - ${parameter.name || parameter.id}`
       }
     });
-    router.push({ name: "PodDetail", params: parameter });
+    const podPath = `/kubernetes/clusters/${parameter.id}/namespaces/${parameter.namespace}/pods/${parameter.name}/detail`;
+    if (router.hasRoute("PodDetail")) {
+      router.push({ name: "PodDetail", params: parameter });
+    } else {
+      router.push(podPath);
+    }
   }
 
   // Ingress Detail
@@ -127,7 +134,7 @@ export function useDetailRoutes() {
       params: parameter,
       path: `/kubernetes/clusters/:id/namespaces/:namespace/ingresses/:name/detail`,
       meta: {
-        title: `Ingress - ${parameter.name || parameter.id}`,
+        title: `Ingress - ${parameter.name || parameter.id}`
       }
     });
     router.push({ name: "IngressDetail", params: parameter });
@@ -148,12 +155,11 @@ export function useDetailRoutes() {
       params: parameter,
       path: `/dragon/projects/:projectId/environments/:environmentId/pipelines/:pipelineId/releases`,
       meta: {
-        title: `发布任务`,
+        title: `发布任务`
       }
     });
     router.push({ name: "DRGRelease", params: parameter });
   }
-
 
   // 用于页面刷新（如果需要的话）
   const initToRules = () => {
@@ -172,6 +178,6 @@ export function useDetailRoutes() {
     goToReleases,
     initToRules,
     getParameter: route.params,
-    router,
+    router
   };
 }

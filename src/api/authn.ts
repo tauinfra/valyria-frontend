@@ -1,6 +1,6 @@
 import { http } from "@/utils/http";
-import {authnUrlApi } from "./utils";
-import type { PaginationParams } from './types'
+import { authnUrlApi } from "./utils";
+import type { PaginationParams } from "./types";
 
 /** 获取角色列表 */
 export const getRoles = (params: PaginationParams) => {
@@ -9,12 +9,12 @@ export const getRoles = (params: PaginationParams) => {
 
 /** 查看角色权限列表 */
 export const getRolePermissions = (roleId: number) => {
-  return http.request("get", authnUrlApi(`roles/${roleId}/permissions`), );
+  return http.request("get", authnUrlApi(`roles/${roleId}/permissions`));
 };
 
 /** 查看角色 */
 export const getRole = (roleId: number) => {
-  return http.request("get", authnUrlApi(`roles/${roleId}`), );
+  return http.request("get", authnUrlApi(`roles/${roleId}`));
 };
 
 /** 创建角色 */
@@ -29,7 +29,9 @@ export const updateRole = (roleId: number, data: object) => {
 
 /** 更新角色权限 */
 export const updateRolePermissions = (roleId: number, data: object) => {
-  return http.request("patch", authnUrlApi(`roles/${roleId}/permissions`), { data });
+  return http.request("patch", authnUrlApi(`roles/${roleId}/permissions`), {
+    data
+  });
 };
 
 /** 删除角色 */
@@ -44,7 +46,7 @@ export const getPermissions = (params: PaginationParams) => {
 
 /** 查看权限 */
 export const getPermission = (permissionId: number) => {
-  return http.request("get", authnUrlApi(`permissions/${permissionId}`), );
+  return http.request("get", authnUrlApi(`permissions/${permissionId}`));
 };
 
 /** 创建权限 */
@@ -54,7 +56,9 @@ export const createPermission = (data: object) => {
 
 /** 更新权限 */
 export const updatePermission = (permissionId: number, data: object) => {
-  return http.request("patch", authnUrlApi(`permissions/${permissionId}`), { data });
+  return http.request("patch", authnUrlApi(`permissions/${permissionId}`), {
+    data
+  });
 };
 
 /** 删除权限 */
@@ -69,7 +73,7 @@ export const getMenus = (params: PaginationParams) => {
 
 /** 查看菜单 */
 export const getMenu = (menuId: number) => {
-  return http.request("get", authnUrlApi(`menus/${menuId}`), );
+  return http.request("get", authnUrlApi(`menus/${menuId}`));
 };
 
 /** 创建菜单 */
@@ -114,7 +118,7 @@ export const updateUserMenus = (id: number, data: object) => {
 
 /** 查看用户 */
 export const getUser = (userId: number) => {
-  return http.request("get", authnUrlApi(`users/${userId}`), );
+  return http.request("get", authnUrlApi(`users/${userId}`));
 };
 
 /** 创建用户 */
@@ -148,6 +152,21 @@ export const getProfile = () => {
   return http.request<{ data: MeProfile }>("get", authnUrlApi("me/profile"));
 };
 
+/** 当前用户按钮级权限（GET /api/v1/authn/me/permissions） */
+export type MePermissionsResponse = {
+  success: boolean;
+  code?: number;
+  data?: { permissions: string[] };
+  msg?: string;
+};
+
+export const getMePermissions = () => {
+  return http.request<MePermissionsResponse>(
+    "get",
+    authnUrlApi("me/permissions")
+  );
+};
+
 /** 更新当前用户资料（邮箱、手机号等） */
 export const updateProfile = (data: { email?: string; phone?: string }) => {
   return http.request("patch", authnUrlApi("me/profile"), { data });
@@ -160,5 +179,7 @@ export const userChangePassword = (data: object) => {
 
 /** 重置密码 */
 export const userResetPassword = (userId: number, data: object) => {
-  return http.request("post", authnUrlApi(`users/${userId}/reset-password`), { data });
+  return http.request("post", authnUrlApi(`users/${userId}/reset-password`), {
+    data
+  });
 };

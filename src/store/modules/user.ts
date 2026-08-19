@@ -16,7 +16,7 @@ import {
 import { useMultiTagsStoreHook } from "./multiTags";
 import { type DataInfo, setToken, removeToken, userKey } from "@/utils/auth";
 
-export const useUserStore = defineStore("pure-user", {
+export const useUserStore = defineStore("pure-users", {
   state: (): userType => ({
     // 头像
     avatar: storageLocal().getItem<DataInfo<number>>(userKey)?.avatar ?? "",
@@ -99,7 +99,7 @@ export const useUserStore = defineStore("pure-user", {
             reject({ msg: result?.msg || "刷新 Token 失败" });
           })
           .catch(error => {
-            this.logOut()
+            this.logOut();
             reject(error);
           });
       });

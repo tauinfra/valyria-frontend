@@ -71,11 +71,11 @@ export default {
         "at-rules",
         "declarations",
         {
-          type: "at-role",
+          type: "at-rule",
           name: "supports"
         },
         {
-          type: "at-role",
+          type: "at-rule",
           name: "media"
         },
         "rules"
