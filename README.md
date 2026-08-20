@@ -1,43 +1,70 @@
-<h1>vue-pure-admin精简版（非国际化版本）</h1>
-
-[![license](https://img.shields.io/github/license/pure-admin/vue-pure-admin.svg)](LICENSE)
+# Valyria Frontend
 
 **中文** | [English](./README.en-US.md)
 
-## 介绍
+Valyria 平台前端，覆盖 Kubernetes 集群运维、发布流水线、Prometheus 监控、认证与审计。基于 [vue-pure-admin](https://github.com/pure-admin/vue-pure-admin) 精简版二次开发。
 
-精简版是基于 [vue-pure-admin](https://github.com/pure-admin/vue-pure-admin) 提炼出的架子，包含主体功能，更适合实际项目开发，打包后的大小在全局引入 [element-plus](https://element-plus.org) 的情况下仍然低于 `2.3MB`，并且会永久同步完整版的代码。开启 `brotli` 压缩和 `cdn` 替换本地库模式后，打包大小低于 `350kb`
+仓库：<https://github.com/tauinfra/valyria-frontend>
 
-## 版本选择
+## 功能模块
 
-当前是非国际化版本，如果您需要国际化版本 [请点击](https://github.com/pure-admin/pure-admin-thin/tree/i18n)
+| 模块               | 说明                                             |
+| ------------------ | ------------------------------------------------ |
+| 控制面板           | 平台概览                                         |
+| Kubernetes         | 集群、节点、命名空间、工作负载、网络、存储、RBAC |
+| 发布系统（Dragon） | 项目、流水线、发布、审核、凭据、Tekton           |
+| Prometheus         | 规则、分组、采集目标                             |
+| 认证管理           | 用户、角色、权限、菜单                           |
+| 审计管理           | 登录日志、操作日志                               |
 
-## 配套视频
+## 技术栈
 
-[点我查看 UI 设计](https://www.bilibili.com/video/BV17g411T7rq)  
-[点我查看快速开发教程](https://www.bilibili.com/video/BV1kg411v7QT)
+- Vue 3 + TypeScript + Vite
+- Element Plus
+- Pinia
+- Vue Router
+- pnpm
 
-## 配套保姆级文档
+## 环境要求
 
-[点我查看 vue-pure-admin 文档](https://pure-admin.cn/)  
-[点我查看 @pureadmin/utils 文档](https://pure-admin-utils.netlify.app)
+- Node.js 18+
+- pnpm（`package.json` 中 `preinstall` 仅允许 pnpm）
 
-## 高级服务
+## 快速开始
 
-[点我查看详情](https://pure-admin.cn/pages/service/)
+```bash
+git clone git@github.com:tauinfra/valyria-frontend.git
+cd valyria-frontend
+pnpm install
+pnpm dev
+```
 
-## 预览
+默认开发端口为 `8848`，可在 `.env.development` 中修改 `VITE_PORT`。
 
-[查看预览](https://pure-admin-thin.netlify.app/#/login)
+## 常用命令
 
-## 维护者
+```bash
+pnpm dev            # 本地开发
+pnpm build          # 生产构建
+pnpm build:staging  # staging 构建
+pnpm preview        # 预览构建产物
+pnpm lint           # ESLint + Prettier + Stylelint
+pnpm typecheck      # 类型检查
+```
 
-[xiaoxian521](https://github.com/xiaoxian521)
+## 环境变量
 
-## ⚠️ 注意
+| 文件               | 用途                            |
+| ------------------ | ------------------------------- |
+| `.env`             | 公共配置（如 `VITE_HIDE_HOME`） |
+| `.env.development` | 开发环境                        |
+| `.env.staging`     | staging                         |
+| `.env.production`  | 生产环境                        |
 
-精简版不接受任何 `issues` 和 `pr`，如果有问题请到完整版 [issues](https://github.com/pure-admin/vue-pure-admin/issues/new/choose) 去提，谢谢！
+## 上游框架
+
+UI 与工程骨架来自 [pure-admin-thin](https://github.com/pure-admin/pure-admin-thin)。框架文档见 [vue-pure-admin](https://pure-admin.cn/)。
 
 ## 许可证
 
-[MIT © 2020-present, pure-admin](./LICENSE)
+[MIT](./LICENSE)
